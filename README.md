@@ -1,51 +1,180 @@
-This is a new [**React Native**](https://reactnative.dev) project, bootstrapped using [`@react-native-community/cli`](https://github.com/react-native-community/cli).
+# 📱 StaffManagerApp - Gestion du Personnel et des Présences
 
-# Getting Started
+## 🎯 Vue d'ensemble du projet
 
-> **Note**: Make sure you have completed the [Set Up Your Environment](https://reactnative.dev/docs/set-up-your-environment) guide before proceeding.
+**StaffManagerApp** est une application React Native complète pour la gestion des employés, des services, et du système de pointage (check-in/check-out). L'application dispose de deux rôles principaux : **AdminRH** et **Employé**.
 
-## Step 1: Start Metro
+---
 
-First, you will need to run **Metro**, the JavaScript build tool for React Native.
+## 🏗️ Architecture Générale
 
-To start the Metro dev server, run the following command from the root of your React Native project:
-
-```sh
-# Using npm
-npm start
-
-# OR using Yarn
-yarn start
+```
+StaffManagerApp
+├── Backend (C# / ASP.NET Core)
+│   └── API REST avec JWT Auth
+├── Frontend (React Native)
+│   ├── Navigation
+│   ├── Screens (Écrans)
+│   ├── APIs (Appels HTTP)
+│   ├── Services (Logique métier)
+│   ├── Context (État global)
+│   └── Types (TypeScript)
 ```
 
-## Step 2: Build and run your app
+---
 
-With Metro running, open a new terminal window/pane from the root of your React Native project, and use one of the following commands to build and run your Android or iOS app:
+## 🔐 Authentification
 
-### Android
+### Flux de connexion
+1. L'utilisateur se connecte avec **email + password**
+2. Le backend vérifie les identifiants et retourne un **token JWT**
+3. Le token est stocké en **AsyncStorage** (stockage local)
+4. À chaque requête, le token est envoyé dans le header `Authorization: Bearer <token>`
 
-```sh
-# Using npm
-npm run android
+### Types d'utilisateurs
+- **AdminRH** : Accès complet (gestion employés, services, présences)
+- **Employe** : Accès limité (pointage, historique, changement mot de passe)
 
-# OR using Yarn
-yarn android
+**Fichiers clés :**
+- `src/context/AuthContext.tsx` - Gestion de l'authentification globale
+- `src/api/auth.api.ts` - Appels API d'authentification
+- `src/services/auth.service.ts` - Logique d'authentification
+
+---
+
+## 📊 Navigation
+
+### Structure des navigateurs
+
+```
+MainNavigator
+├── AuthNavigator (Si pas connecté)
+│   ├── LoginScreen
+│   └── ChangePasswordScreen (si MustChangePassword = true)
+├── AdminNavigator (Si role = AdminRH)
+│   ├── Dashboard Admin
+│   ├── Employés (Stack)
+│   │   ├── EmployeesScreen
+│   │   └── EmployeeDetailScreen
+│   ├── Services
+│   └── Présences
+└── EmployeeNavigator (Si role = Employe)
+    ├── Dashboard Employé
+    ├── Pointage (Check-in / Check-out)
+    ├── Historique des Présences
+    └── Changer le Mot de Passe
 ```
 
-### iOS
+**Fichiers clés :**
+- `src/navigation/MainNavigator.tsx` - Routeur principal
+- `src/navigation/AdminNavigator.tsx` - Navigation Admin
+- `src/navigation/EmployeeNavigator.tsx` - Navigation Employé
 
-For iOS, remember to install CocoaPods dependencies (this only needs to be run on first clone or after updating native deps).
+---
 
-The first time you create a new project, run the Ruby bundler to install CocoaPods itself:
+## 👤 Écrans Employé
 
-```sh
-bundle install
+### 1️⃣ Dashboard Employé (`DashboardEmployeeScreen.tsx`)
+- 📧 Affiche l'email et le rôle de l'utilisateur
+- 📈 Statistiques : nombre total de présences
+- 📅 Dernière présence enregistrée
+- 🔗 Liens rapides vers les autres sections
+
+### 2️⃣ Pointage (`PointageScreen.tsx`)
+- ✅ **Check-in** : Enregistrer l'arrivée
+- ❌ **Check-out** : Enregistrer le départ
+- 📍 Affiche l'état actuel (Check-in fait ✓, Check-out fait ✓, etc.)
+- 🔄 Bouton Rafraîchir pour mettre à jour les données
+- Utilise `createPresence()` et `checkOutPresence(id)` du backend
+
+### 3️⃣ Historique des Présences (`PresenceHistoryScreen.tsx`)
+- 📋 Liste déroulante de toutes les présences
+- 🕐 Affiche Check-in et Check-out pour chaque jour
+- 🟢 Badge "Complète" si check-out fait
+- 🟠 Badge "En cours" si pas de check-out
+- 🔄 Pull-to-refresh pour recharger
+
+### 4️⃣ Changer le Mot de Passe (`ChangePasswordScreen.tsx`)
+- 🔐 Formulaire de changement de mot de passe
+- ✓ Validation : minimum 6 caractères
+- ✓ Vérification que nouveau ≠ ancien
+- ✓ Confirmation du mot de passe
+- 👁️ Icônes pour afficher/masquer le mot de passe
+
+---
+
+## 👨‍💼 Écrans Admin
+
+### 1️⃣ Dashboard Admin (`DashboardAdminScreen.tsx`)
+- 📊 Vue d'ensemble de l'entreprise
+- 👥 Nombre total d'employés
+- 🏢 Nombre total de services
+- 📍 Employés présents aujourd'hui
+- 📍 Employés absents aujourd'hui
+
+### 2️⃣ Employés (`EmployeesScreen.tsx`)
+- 📋 Liste de tous les employés
+- 🔍 Détails de chaque employé (nom, email, service, poste)
+- ➕ Créer un nouvel employé
+- ✏️ Modifier un employé
+- 🗑️ Supprimer un employé
+- 🔑 Réinitialiser le mot de passe (génère password temporaire)
+
+### 3️⃣ Services (`ServicesScreen.tsx`)
+- 📚 Liste des services
+- ➕ Créer un service
+- ✏️ Modifier un service
+- 🗑️ Supprimer un service
+
+### 4️⃣ Présences (`PresencesScreen.tsx`)
+- 📊 Toutes les présences du système
+- 🔎 Filtrer par employé, date, service
+- 📊 Rapports sur les présences
+
+---
+
+## 🔌 API Backend
+
+### Endpoints clés
+
+#### 🔐 Authentification
+```
+POST   /auth/login                    - Connexion
+POST   /auth/change-password          - Changer mot de passe
+POST   /auth/admin/reset-password/:id - Admin réinitialise mot de passe
 ```
 
-Then, and every time you update your native dependencies, run:
+#### 👥 Employés
+```
+GET    /employees              - Tous les employés (Admin)
+GET    /employees/:id          - Détail employé (Admin)
+POST   /employees              - Créer employé (Admin)
+PUT    /employees/:id          - Modifier employé (Admin)
+DELETE /employees/:id          - Supprimer employé (Admin)
+```
 
-```sh
-bundle exec pod install
+#### 🏢 Services
+```
+GET    /services               - Tous les services (Admin)
+POST   /services               - Créer service (Admin)
+PUT    /services/:id           - Modifier service (Admin)
+DELETE /services/:id           - Supprimer service (Admin)
+```
+
+#### 📍 Présences
+```
+POST   /presences              - Check-in (Employé/Admin)
+PUT    /presences/:id/checkout - Check-out (Employé/Admin)
+GET    /presences              - Toutes les présences (Admin)
+GET    /presences/today        - Présences du jour (Admin)
+GET    /presences/me/today     - Ma présence du jour (Employé)
+GET    /presences/me           - Mes présences (Employé)
+DELETE /presences/:id          - Supprimer présence (Admin)
+```
+
+#### 📊 Admin Dashboard
+```
+GET    /admin/dashboard        - Statistiques du jour (Admin)
 ```
 
 For more information, please visit [CocoaPods Getting Started guide](https://guides.cocoapods.org/using/getting-started.html).

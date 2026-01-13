@@ -1,0 +1,4 @@
+P:/CSharpFronts/StaffManagerApp/android/app/.cxx/Debug/63s535ff/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/foo.dir
+P:/CSharpFronts/StaffManagerApp/android/app/.cxx/Debug/63s535ff/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/boo.dir
+P:/CSharpFronts/StaffManagerApp/android/app/.cxx/Debug/63s535ff/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/edit_cache.dir
+P:/CSharpFronts/StaffManagerApp/android/app/.cxx/Debug/63s535ff/x86/CMakeFiles/_CMakeLTOTest-CXX/bin/CMakeFiles/rebuild_cache.dir
